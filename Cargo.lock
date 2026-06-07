@@ -1123,13 +1123,10 @@ name = "mini-quant-exchange"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "backtest-engine",
  "binance-sdk",
  "kline-generator",
  "market-data",
- "matching-engine",
  "orderbook",
- "risk-engine",
  "strategy-engine",
  "tokio",
  "web-ui",
@@ -2670,10 +2667,6 @@ dependencies = [
 [[package]]
 name = "web-ui"
 version = "0.1.0"
-dependencies = [
- "backtest-engine",
- "market-data",
-]
 
 [[package]]
 name = "webpki-roots"

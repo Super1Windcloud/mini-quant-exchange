@@ -15,23 +15,20 @@ resolver = "3"
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
-author = "Super1Windcloud"
 homepage = "https://github.com/Super1Windcloud/mini-quant-exchange"
 
 [package]
 name = "mini-quant-exchange"
 version.workspace = true
 edition.workspace = true
+default-run = "mini-quant-exchange"
 
 [dependencies]
 anyhow = "1"
-backtest-engine = { path = "backtest-engine" }
 binance-sdk = { version = "53.0.0", default-features = false, features = ["spot", "rustls-tls"] }
 kline-generator = { path = "kline-generator" }
 market-data = { path = "market-data" }
-matching-engine = { path = "matching-engine" }
 orderbook = { path = "orderbook" }
-risk-engine = { path = "risk-engine" }
 strategy-engine = { path = "strategy-engine" }
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 web-ui = { path = "web-ui" }

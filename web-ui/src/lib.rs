@@ -1,6 +1,3 @@
-use backtest_engine::BacktestResult;
-use market_data::MarketSnapshot;
-
 pub struct BinanceMarketData {
     pub symbol: String,
     pub limit: u32,
@@ -26,61 +23,57 @@ pub struct BinanceCandleRow {
     pub volume: u64,
 }
 
+pub struct BinanceSignalRow {
+    pub strategy_name: String,
+    pub signal_side: Option<String>,
+    pub order_price: Option<i64>,
+    pub order_quantity: Option<u64>,
+    pub order_timestamp: Option<u64>,
+}
+
 pub struct DashboardData<'a> {
     pub title: &'a str,
-    pub snapshots: Vec<MarketSnapshot>,
-    pub backtests: Vec<BacktestResult>,
-    pub binance_market: Option<BinanceMarketData>,
+    pub market: BinanceMarketData,
+    pub signals: Vec<BinanceSignalRow>,
 }
 
 pub fn render_dashboard(data: &DashboardData<'_>) -> String {
-    let latest = data
-        .backtests
-        .first()
-        .expect("at least one backtest result");
-
-    let snapshot_rows = data
-        .snapshots
+    let signal_rows = data
+        .signals
         .iter()
-        .map(|snapshot| {
-            format!(
+        .map(|signal| match signal.signal_side.as_ref() {
+            Some(side) => format!(
                 "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
-                fmt(snapshot.best_bid),
-                fmt(snapshot.best_ask),
-                fmt(snapshot.spread),
-                fmt(snapshot.last_price),
-                fmt(snapshot.last_candle_close)
-            )
+                signal.strategy_name,
+                side,
+                fmt(signal.order_price),
+                fmt_u64(signal.order_quantity),
+                fmt_u64(signal.order_timestamp)
+            ),
+            None => format!(
+                "<tr><td>{}</td><td>HOLD</td><td>-</td><td>-</td><td>-</td></tr>",
+                signal.strategy_name
+            ),
         })
         .collect::<Vec<_>>()
         .join("");
 
-    let backtest_rows = data
-        .backtests
+    let trade_rows = data
+        .market
+        .recent_trades
         .iter()
-        .map(|result| {
-            let pnl_class = if result.mark_to_market_pnl >= 0 {
-                "positive"
-            } else {
-                "negative"
-            };
+        .map(|trade| {
             format!(
-                "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td class=\"{}\">{}</td></tr>",
-                result.strategy_name,
-                result.submitted_orders,
-                result.trades_executed,
-                result.rejected_orders,
-                result.final_position,
-                result.fees_paid,
-                pnl_class,
-                result.mark_to_market_pnl
+                "<tr><td>{}</td><td>{}</td><td>{}</td></tr>",
+                trade.price, trade.quantity, trade.timestamp
             )
         })
         .collect::<Vec<_>>()
         .join("");
 
-    let candle_rows = latest
-        .closed_candles
+    let candle_rows = data
+        .market
+        .recent_candles
         .iter()
         .map(|candle| {
             format!(
@@ -90,67 +83,6 @@ pub fn render_dashboard(data: &DashboardData<'_>) -> String {
         })
         .collect::<Vec<_>>()
         .join("");
-
-    let binance_metrics = data
-        .binance_market
-        .as_ref()
-        .map(|market| {
-            format!(
-                "<section class=\"panel\"><div class=\"section-head\"><h2>Binance Spot</h2><span>{} recent points</span></div><div class=\"summary summary-compact\"><article class=\"panel panel-nested\"><strong>Symbol</strong><span class=\"metric-text\">{}</span></article><article class=\"panel panel-nested\"><strong>Best Bid</strong><span>{}</span></article><article class=\"panel panel-nested\"><strong>Best Ask</strong><span>{}</span></article><article class=\"panel panel-nested\"><strong>Spread</strong><span>{}</span></article></div></section>",
-                market.limit,
-                market.symbol,
-                fmt(market.best_bid),
-                fmt(market.best_ask),
-                fmt(market.spread)
-            )
-        })
-        .unwrap_or_default();
-
-    let binance_tables = data
-        .binance_market
-        .as_ref()
-        .map(|market| {
-            let trade_rows = market
-                .recent_trades
-                .iter()
-                .map(|trade| {
-                    format!(
-                        "<tr><td>{}</td><td>{}</td><td>{}</td></tr>",
-                        trade.price, trade.quantity, trade.timestamp
-                    )
-                })
-                .collect::<Vec<_>>()
-                .join("");
-
-            let candle_rows = market
-                .recent_candles
-                .iter()
-                .map(|candle| {
-                    format!(
-                        "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
-                        candle.start_ts,
-                        candle.open,
-                        candle.high,
-                        candle.low,
-                        candle.close,
-                        candle.volume
-                    )
-                })
-                .collect::<Vec<_>>()
-                .join("");
-
-            format!(
-                "<div class=\"layout\"><section class=\"panel\"><div class=\"section-head\"><h2>Binance Trades</h2><span>latest public trades</span></div><table><thead><tr><th>Price</th><th>Qty</th><th>Timestamp</th></tr></thead><tbody>{}</tbody></table></section><section class=\"panel\"><div class=\"section-head\"><h2>Binance 1m Candles</h2><span>latest closed bars</span></div><table><thead><tr><th>Start</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Volume</th></tr></thead><tbody>{}</tbody></table></section></div>",
-                trade_rows, candle_rows
-            )
-        })
-        .unwrap_or_default();
-
-    let pnl_class = if latest.mark_to_market_pnl >= 0 {
-        "positive"
-    } else {
-        "negative"
-    };
 
     format!(
         r#"<!DOCTYPE html>
@@ -168,7 +100,6 @@ pub fn render_dashboard(data: &DashboardData<'_>) -> String {
       --muted: #6f6255;
       --primary: #b45309;
       --accent: #059669;
-      --danger: #b91c1c;
       --line: #ded6ca;
     }}
     * {{ box-sizing: border-box; }}
@@ -208,18 +139,11 @@ pub fn render_dashboard(data: &DashboardData<'_>) -> String {
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
     }}
-    .summary-compact {{
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }}
     .panel {{
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 10px;
       padding: 18px;
-    }}
-    .panel-nested {{
-      padding: 14px;
-      background: var(--surface-alt);
     }}
     .summary strong {{
       display: block;
@@ -238,7 +162,7 @@ pub fn render_dashboard(data: &DashboardData<'_>) -> String {
     }}
     .layout {{
       display: grid;
-      grid-template-columns: 1.35fr 0.95fr;
+      grid-template-columns: 1fr 1fr;
       gap: 20px;
       align-items: start;
     }}
@@ -267,8 +191,6 @@ pub fn render_dashboard(data: &DashboardData<'_>) -> String {
       font-weight: 600;
     }}
     tr:last-child td {{ border-bottom: 0; }}
-    .positive {{ color: var(--accent); }}
-    .negative {{ color: var(--danger); }}
     .subtle {{
       color: var(--muted);
       background: var(--surface-alt);
@@ -293,63 +215,65 @@ pub fn render_dashboard(data: &DashboardData<'_>) -> String {
     <header class="topbar">
       <div>
         <h1>{}</h1>
-        <p>Exchange flow, strategy comparison, and replay output in one view.</p>
+        <p>One request path: HTTP query -> Binance -> strategy signals -> HTML dashboard.</p>
       </div>
-      <div class="subtle">Primary strategy: {}</div>
+      <div class="subtle">symbol={} limit={}</div>
     </header>
     <section class="stack">
       <div class="summary">
-        <article class="panel"><strong>Trades Executed</strong><span>{}</span></article>
-        <article class="panel"><strong>Final Position</strong><span>{}</span></article>
-        <article class="panel"><strong>Fees Paid</strong><span>{}</span></article>
-        <article class="panel"><strong>MTM PnL</strong><span class="{}">{}</span></article>
+        <article class="panel"><strong>Symbol</strong><span class="metric-text">{}</span></article>
+        <article class="panel"><strong>Best Bid</strong><span>{}</span></article>
+        <article class="panel"><strong>Best Ask</strong><span>{}</span></article>
+        <article class="panel"><strong>Spread</strong><span>{}</span></article>
       </div>
-      <div class="layout">
-        <section class="panel">
-          <div class="section-head"><h2>Strategy Results</h2><span>multi-strategy replay</span></div>
-          <table>
-            <thead><tr><th>Strategy</th><th>Orders</th><th>Fills</th><th>Rejected</th><th>Position</th><th>Fees</th><th>PnL</th></tr></thead>
-            <tbody>{}</tbody>
-          </table>
-        </section>
-        <section class="panel">
-          <div class="section-head"><h2>Market Snapshots</h2><span>top-of-book stream</span></div>
-          <table>
-            <thead><tr><th>Bid</th><th>Ask</th><th>Spread</th><th>Last Trade</th><th>Last Candle</th></tr></thead>
-            <tbody>{}</tbody>
-          </table>
-        </section>
-      </div>
-      {}
-      {}
       <section class="panel">
-        <div class="section-head"><h2>Closed Candles</h2><span>generated from the replay tape</span></div>
+        <div class="section-head"><h2>Strategy Signals</h2><span>generated from recent Binance candles</span></div>
         <table>
-          <thead><tr><th>Start</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Volume</th></tr></thead>
+          <thead><tr><th>Strategy</th><th>Signal</th><th>Price</th><th>Qty</th><th>Timestamp</th></tr></thead>
           <tbody>{}</tbody>
         </table>
       </section>
+      <div class="layout">
+        <section class="panel">
+          <div class="section-head"><h2>Recent Trades</h2><span>latest public trades</span></div>
+          <table>
+            <thead><tr><th>Price</th><th>Qty</th><th>Timestamp</th></tr></thead>
+            <tbody>{}</tbody>
+          </table>
+        </section>
+        <section class="panel">
+          <div class="section-head"><h2>Recent 1m Candles</h2><span>latest closed bars</span></div>
+          <table>
+            <thead><tr><th>Start</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Volume</th></tr></thead>
+            <tbody>{}</tbody>
+          </table>
+        </section>
+      </div>
     </section>
   </main>
 </body>
 </html>"#,
         data.title,
         data.title,
-        latest.strategy_name,
-        latest.trades_executed,
-        latest.final_position,
-        latest.fees_paid,
-        pnl_class,
-        latest.mark_to_market_pnl,
-        backtest_rows,
-        snapshot_rows,
-        binance_metrics,
-        binance_tables,
+        data.market.symbol,
+        data.market.limit,
+        data.market.symbol,
+        fmt(data.market.best_bid),
+        fmt(data.market.best_ask),
+        fmt(data.market.spread),
+        signal_rows,
+        trade_rows,
         candle_rows
     )
 }
 
 fn fmt(value: Option<i64>) -> String {
+    value
+        .map(|v| v.to_string())
+        .unwrap_or_else(|| "-".to_string())
+}
+
+fn fmt_u64(value: Option<u64>) -> String {
     value
         .map(|v| v.to_string())
         .unwrap_or_else(|| "-".to_string())

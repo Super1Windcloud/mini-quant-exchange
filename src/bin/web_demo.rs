@@ -1,7 +1,6 @@
 use anyhow::{Context, Result};
 use mini_quant_exchange::{
-    DEFAULT_BINANCE_LIMIT, build_demo_dashboard_html, build_demo_dashboard_with_binance_html,
-    parse_binance_query,
+    DEFAULT_BINANCE_LIMIT, build_binance_dashboard_html, parse_binance_query,
 };
 use std::env;
 use std::io::{Read, Write};
@@ -45,22 +44,19 @@ fn handle_connection(mut stream: TcpStream) -> Result<()> {
     match route {
         "/" | "/index.html" | "/binance" => {
             let (symbol, limit) = parse_binance_query(query, DEFAULT_BINANCE_LIMIT);
-            match build_demo_dashboard_with_binance_html(&symbol, limit) {
+            match build_binance_dashboard_html(&symbol, limit) {
                 Ok(body) => write_response(
                     &mut stream,
                     "200 OK",
                     "text/html; charset=utf-8",
                     body.as_bytes(),
                 )?,
-                Err(_) => {
-                    let body = build_demo_dashboard_html();
-                    write_response(
-                        &mut stream,
-                        "200 OK",
-                        "text/html; charset=utf-8",
-                        body.as_bytes(),
-                    )?
-                }
+                Err(error) => write_response(
+                    &mut stream,
+                    "500 Internal Server Error",
+                    "text/plain; charset=utf-8",
+                    error.as_bytes(),
+                )?,
             }
         }
         "/health" => {
