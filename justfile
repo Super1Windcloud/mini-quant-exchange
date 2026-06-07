@@ -19,7 +19,7 @@ binance-strategy symbol="BTCUSDT" limit="30":
 binance-strategy-release symbol="BTCUSDT" limit="30":
     cargo run --release --bin binance_strategy -- {{symbol}} {{limit}}
 
-web-demo addr="127.0.0.1:3000":
+web addr="127.0.0.1:3000":
     cargo run --bin web_demo -- {{addr}}
 
 web-demo-release addr="127.0.0.1:3000":
