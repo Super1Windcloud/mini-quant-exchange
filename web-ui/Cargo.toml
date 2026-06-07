@@ -1,0 +1,8 @@
+[package]
+name = "web-ui"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+backtest-engine = { path = "../backtest-engine" }
+market-data = { path = "../market-data" }

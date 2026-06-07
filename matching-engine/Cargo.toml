@@ -1,0 +1,7 @@
+[package]
+name = "matching-engine"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+orderbook = { path = "../orderbook" }

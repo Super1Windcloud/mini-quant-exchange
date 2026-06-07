@@ -1,6 +1,44 @@
-[package]
-name = "claw_admin_board"
+[workspace]
+members = [
+    ".",
+    "orderbook",
+    "matching-engine",
+    "kline-generator",
+    "market-data",
+    "backtest-engine",
+    "strategy-engine",
+    "risk-engine",
+    "web-ui",
+]
+resolver = "3"
+
+[workspace.package]
 version = "0.1.0"
 edition = "2024"
 
+[package]
+name = "mini-quant-exchange"
+version.workspace = true
+edition.workspace = true
+
 [dependencies]
+anyhow = "1"
+backtest-engine = { path = "backtest-engine" }
+binance-sdk = { version = "53.0.0", default-features = false, features = ["spot", "rustls-tls"] }
+kline-generator = { path = "kline-generator" }
+market-data = { path = "market-data" }
+matching-engine = { path = "matching-engine" }
+orderbook = { path = "orderbook" }
+risk-engine = { path = "risk-engine" }
+strategy-engine = { path = "strategy-engine" }
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+web-ui = { path = "web-ui" }
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+lto = false
+codegen-units = 256
+panic = "abort"
+debug = 0

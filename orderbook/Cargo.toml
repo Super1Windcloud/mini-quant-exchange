@@ -1,0 +1,6 @@
+[package]
+name = "orderbook"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]

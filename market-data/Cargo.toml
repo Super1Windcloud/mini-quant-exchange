@@ -1,0 +1,11 @@
+[package]
+name = "market-data"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow = "1"
+binance-sdk = { version = "53.0.0", default-features = false, features = ["spot", "rustls-tls"] }
+kline-generator = { path = "../kline-generator" }
+orderbook = { path = "../orderbook" }
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }

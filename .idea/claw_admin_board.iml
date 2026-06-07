@@ -2,7 +2,17 @@
 <module type="EMPTY_MODULE" version="4">
   <component name="NewModuleRootManager">
     <content url="file://$MODULE_DIR$">
+      <sourceFolder url="file://$MODULE_DIR$/backtest-engine/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/kline-generator/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/market-data/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/matching-engine/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/orderbook/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/risk-engine/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/strategy-engine/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/tradingview/examples" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/tradingview/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/web-ui/src" isTestSource="false" />
       <excludeFolder url="file://$MODULE_DIR$/target" />
     </content>
     <orderEntry type="inheritedJdk" />

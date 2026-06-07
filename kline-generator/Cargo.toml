@@ -1,0 +1,7 @@
+[package]
+name = "kline-generator"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+orderbook = { path = "../orderbook" }

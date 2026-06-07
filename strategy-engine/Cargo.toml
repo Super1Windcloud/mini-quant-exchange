@@ -1,0 +1,8 @@
+[package]
+name = "strategy-engine"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+kline-generator = { path = "../kline-generator" }
+orderbook = { path = "../orderbook" }

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini Quant Exchange Demo</title>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --surface-alt: #f3efe8;
+      --ink: #2b2118;
+      --muted: #6f6255;
+      --primary: #b45309;
+      --accent: #059669;
+      --danger: #b91c1c;
+      --line: #ded6ca;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Bahnschrift", "Segoe UI Variable Text", sans-serif;
+    }
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+    h1, h2 { margin: 0; font-weight: 600; }
+    p { margin: 0; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 20px;
+    }
+    .topbar p {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .stack {
+      display: grid;
+      gap: 20px;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .summary strong {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+    .summary span {
+      font-size: 28px;
+      line-height: 1;
+      color: var(--primary);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .section-head span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .positive { color: var(--accent); }
+    .negative { color: var(--danger); }
+    .subtle {
+      color: var(--muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    @media (max-width: 900px) {
+      .summary, .layout {
+        grid-template-columns: 1fr;
+      }
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div>
+        <h1>Mini Quant Exchange Demo</h1>
+        <p>Exchange flow, strategy comparison, and replay output in one view.</p>
+      </div>
+      <div class="subtle">Primary strategy: MovingAverageCross</div>
+    </header>
+    <section class="stack">
+      <div class="summary">
+        <article class="panel"><strong>Trades Executed</strong><span>3</span></article>
+        <article class="panel"><strong>Final Position</strong><span>-2</span></article>
+        <article class="panel"><strong>Fees Paid</strong><span>48</span></article>
+        <article class="panel"><strong>MTM PnL</strong><span class="positive">99926</span></article>
+      </div>
+      <div class="layout">
+        <section class="panel">
+          <div class="section-head"><h2>Strategy Results</h2><span>multi-strategy replay</span></div>
+          <table>
+            <thead><tr><th>Strategy</th><th>Orders</th><th>Fills</th><th>Rejected</th><th>Position</th><th>Fees</th><th>PnL</th></tr></thead>
+            <tbody><tr><td>MovingAverageCross</td><td>3</td><td>3</td><td>0</td><td>-2</td><td>48</td><td class="positive">99926</td></tr><tr><td>MeanReversion</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="positive">100000</td></tr></tbody>
+          </table>
+        </section>
+        <section class="panel">
+          <div class="section-head"><h2>Market Snapshots</h2><span>top-of-book stream</span></div>
+          <table>
+            <thead><tr><th>Bid</th><th>Ask</th><th>Spread</th><th>Last Trade</th><th>Last Candle</th></tr></thead>
+            <tbody><tr><td>9999</td><td>10001</td><td>2</td><td>10001</td><td>10001</td></tr><tr><td>9999</td><td>10001</td><td>2</td><td>9999</td><td>9999</td></tr><tr><td>9999</td><td>10001</td><td>2</td><td>10001</td><td>10001</td></tr><tr><td>9999</td><td>10001</td><td>2</td><td>-</td><td>10001</td></tr><tr><td>9999</td><td>10001</td><td>2</td><td>10001</td><td>10001</td></tr></tbody>
+          </table>
+        </section>
+      </div>
+      <section class="panel">
+        <div class="section-head"><h2>Closed Candles</h2><span>generated from the replay tape</span></div>
+        <table>
+          <thead><tr><th>Start</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Volume</th></tr></thead>
+          <tbody><tr><td>0</td><td>10000</td><td>10006</td><td>10000</td><td>10006</td><td>12</td></tr><tr><td>60</td><td>10010</td><td>10010</td><td>10008</td><td>10008</td><td>10</td></tr><tr><td>120</td><td>10003</td><td>10003</td><td>9999</td><td>9999</td><td>12</td></tr><tr><td>180</td><td>10005</td><td>10005</td><td>10005</td><td>10005</td><td>8</td></tr><tr><td>240</td><td>10012</td><td>10012</td><td>10012</td><td>10012</td><td>4</td></tr></tbody>
+        </table>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

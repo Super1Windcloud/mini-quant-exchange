@@ -1,0 +1,11 @@
+[package]
+name = "backtest-engine"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+kline-generator = { path = "../kline-generator" }
+matching-engine = { path = "../matching-engine" }
+orderbook = { path = "../orderbook" }
+risk-engine = { path = "../risk-engine" }
+strategy-engine = { path = "../strategy-engine" }
