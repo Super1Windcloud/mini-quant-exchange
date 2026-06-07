@@ -27,3 +27,6 @@ web-demo-release addr="127.0.0.1:3000":
 
 web-demo-binance addr="127.0.0.1:3000":
     cargo run --bin web_demo -- {{addr}}
+
+show-binance-flow:
+    powershell -ExecutionPolicy Bypass -File scripts/show_binance_flow.ps1

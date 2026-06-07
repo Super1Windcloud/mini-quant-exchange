@@ -5,6 +5,7 @@ use mini_quant_exchange::{
 use std::env;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
+use std::time::Instant;
 
 fn main() -> Result<()> {
     let addr = env::args()
@@ -30,9 +31,11 @@ fn main() -> Result<()> {
 }
 
 fn handle_connection(mut stream: TcpStream) -> Result<()> {
+    let started_at = Instant::now();
     let mut buffer = [0_u8; 2048];
     let bytes_read = stream.read(&mut buffer).context("read request")?;
     let request = String::from_utf8_lossy(&buffer[..bytes_read]);
+    let request_line = request.lines().next().unwrap_or_default().to_string();
     let path = request
         .lines()
         .next()
@@ -40,27 +43,47 @@ fn handle_connection(mut stream: TcpStream) -> Result<()> {
         .unwrap_or("/");
 
     let (route, query) = split_route_and_query(path);
+    println!("request start: {}", request_line);
 
     match route {
         "/" | "/index.html" | "/binance" => {
             let (symbol, limit) = parse_binance_query(query, DEFAULT_BINANCE_LIMIT);
+            println!("request params: route={route} symbol={symbol} limit={limit}");
             match build_binance_dashboard_html(&symbol, limit) {
-                Ok(body) => write_response(
-                    &mut stream,
-                    "200 OK",
-                    "text/html; charset=utf-8",
-                    body.as_bytes(),
-                )?,
-                Err(error) => write_response(
-                    &mut stream,
-                    "500 Internal Server Error",
-                    "text/plain; charset=utf-8",
-                    error.as_bytes(),
-                )?,
+                Ok(body) => {
+                    write_response(
+                        &mut stream,
+                        "200 OK",
+                        "text/html; charset=utf-8",
+                        body.as_bytes(),
+                    )?;
+                    println!(
+                        "request done: route={route} status=200 symbol={symbol} limit={limit} elapsed_ms={}",
+                        started_at.elapsed().as_millis()
+                    );
+                }
+                Err(error) => {
+                    let error_text = error.clone();
+                    write_response(
+                        &mut stream,
+                        "500 Internal Server Error",
+                        "text/plain; charset=utf-8",
+                        error.as_bytes(),
+                    )?;
+                    println!(
+                        "request done: route={route} status=500 symbol={symbol} limit={limit} elapsed_ms={} error={}",
+                        started_at.elapsed().as_millis(),
+                        error_text
+                    );
+                }
             }
         }
         "/health" => {
             write_response(&mut stream, "200 OK", "text/plain; charset=utf-8", b"ok")?;
+            println!(
+                "request done: route={route} status=200 elapsed_ms={}",
+                started_at.elapsed().as_millis()
+            );
         }
         _ => {
             write_response(
@@ -69,6 +92,10 @@ fn handle_connection(mut stream: TcpStream) -> Result<()> {
                 "text/plain; charset=utf-8",
                 b"not found",
             )?;
+            println!(
+                "request done: route={route} status=404 elapsed_ms={}",
+                started_at.elapsed().as_millis()
+            );
         }
     }
 
