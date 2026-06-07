@@ -17,7 +17,13 @@ pub struct OrderRequest {
 }
 
 impl OrderRequest {
-    pub fn new(id: impl Into<String>, side: Side, price: i64, quantity: u64, timestamp: u64) -> Self {
+    pub fn new(
+        id: impl Into<String>,
+        side: Side,
+        price: i64,
+        quantity: u64,
+        timestamp: u64,
+    ) -> Self {
         Self {
             id: id.into(),
             side,
@@ -38,7 +44,13 @@ pub struct Trade {
 }
 
 impl Trade {
-    pub fn synthetic(order_id: impl Into<String>, maker_id: impl Into<String>, price: i64, quantity: u64, timestamp: u64) -> Self {
+    pub fn synthetic(
+        order_id: impl Into<String>,
+        maker_id: impl Into<String>,
+        price: i64,
+        quantity: u64,
+        timestamp: u64,
+    ) -> Self {
         Self {
             taker_order_id: order_id.into(),
             maker_order_id: maker_id.into(),
@@ -161,11 +173,14 @@ impl OrderBook {
                     }
                 }
                 if remaining > 0 {
-                    self.bids.entry(request.price).or_default().push(RestingOrder {
-                        id: request.id.clone(),
-                        quantity: remaining,
-                        timestamp: request.timestamp,
-                    });
+                    self.bids
+                        .entry(request.price)
+                        .or_default()
+                        .push(RestingOrder {
+                            id: request.id.clone(),
+                            quantity: remaining,
+                            timestamp: request.timestamp,
+                        });
                     self.index.insert(
                         request.id,
                         RestingOrderRef {
@@ -208,11 +223,14 @@ impl OrderBook {
                     }
                 }
                 if remaining > 0 {
-                    self.asks.entry(request.price).or_default().push(RestingOrder {
-                        id: request.id.clone(),
-                        quantity: remaining,
-                        timestamp: request.timestamp,
-                    });
+                    self.asks
+                        .entry(request.price)
+                        .or_default()
+                        .push(RestingOrder {
+                            id: request.id.clone(),
+                            quantity: remaining,
+                            timestamp: request.timestamp,
+                        });
                     self.index.insert(
                         request.id,
                         RestingOrderRef {
@@ -261,10 +279,13 @@ impl OrderBook {
     }
 
     fn best_bid(&self) -> Option<PriceLevel> {
-        self.bids.iter().next_back().map(|(price, orders)| PriceLevel {
-            price: *price,
-            quantity: orders.iter().map(|order| order.quantity).sum(),
-        })
+        self.bids
+            .iter()
+            .next_back()
+            .map(|(price, orders)| PriceLevel {
+                price: *price,
+                quantity: orders.iter().map(|order| order.quantity).sum(),
+            })
     }
 
     fn best_ask(&self) -> Option<PriceLevel> {

@@ -2,7 +2,10 @@ use anyhow::{Context, Result, anyhow};
 use binance_sdk::config::ConfigurationRestApi;
 use binance_sdk::spot::{
     SpotRestApi,
-    rest_api::{DepthParams, GetTradesParams, HistoricalTradesResponseInner, KlinesIntervalEnum, KlinesItemInner, KlinesParams, RestApi},
+    rest_api::{
+        DepthParams, GetTradesParams, HistoricalTradesResponseInner, KlinesIntervalEnum,
+        KlinesItemInner, KlinesParams, RestApi,
+    },
 };
 use kline_generator::Candle;
 use orderbook::{BookSnapshot, PriceLevel, Trade};
@@ -122,11 +125,15 @@ impl BinanceSpotMarketClient {
             taker_order_id: format!("binance-trade-{}", item.id.unwrap_or_default()),
             maker_order_id: "binance-public".to_string(),
             price: parse_scaled_decimal(
-                item.price.as_deref().ok_or_else(|| anyhow!("missing trade price"))?,
+                item.price
+                    .as_deref()
+                    .ok_or_else(|| anyhow!("missing trade price"))?,
                 self.price_scale,
             )?,
             quantity: parse_scaled_decimal(
-                item.qty.as_deref().ok_or_else(|| anyhow!("missing trade qty"))?,
+                item.qty
+                    .as_deref()
+                    .ok_or_else(|| anyhow!("missing trade qty"))?,
                 self.quantity_scale,
             )? as u64,
             timestamp: item.time.unwrap_or_default() as u64,
@@ -185,7 +192,9 @@ impl MarketDataEngine {
 }
 
 fn parse_scaled_decimal(raw: &str, scale: i64) -> Result<i64> {
-    let value: f64 = raw.parse().with_context(|| format!("parse decimal {raw}"))?;
+    let value: f64 = raw
+        .parse()
+        .with_context(|| format!("parse decimal {raw}"))?;
     Ok((value * scale as f64).round() as i64)
 }
 
@@ -200,7 +209,9 @@ fn parse_kline_price(value: &KlinesItemInner, scale: i64) -> Result<i64> {
 fn as_i64(value: &KlinesItemInner) -> Result<i64> {
     match value {
         KlinesItemInner::Integer(number) => Ok(*number),
-        KlinesItemInner::String(text) => text.parse().with_context(|| format!("parse integer {text}")),
+        KlinesItemInner::String(text) => text
+            .parse()
+            .with_context(|| format!("parse integer {text}")),
         KlinesItemInner::Other(other) => other
             .as_i64()
             .ok_or_else(|| anyhow!("kline field is not an integer")),

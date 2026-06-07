@@ -168,7 +168,9 @@ mod tests {
         });
         let candles = vec![candle(100, 60), candle(102, 120), candle(105, 180)];
 
-        let order = strategy.generate_order("o1".to_string(), &candles).expect("order");
+        let order = strategy
+            .generate_order("o1".to_string(), &candles)
+            .expect("order");
 
         assert_eq!(order.price, 106);
     }
@@ -184,7 +186,9 @@ mod tests {
         });
         let candles = vec![candle(100, 60), candle(100, 120), candle(103, 180)];
 
-        let order = strategy.generate_order("o1".to_string(), &candles).expect("order");
+        let order = strategy
+            .generate_order("o1".to_string(), &candles)
+            .expect("order");
 
         assert_eq!(order.price, 102);
     }

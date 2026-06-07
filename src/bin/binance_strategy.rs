@@ -1,8 +1,10 @@
 use anyhow::{Context, Result};
 use binance_sdk::spot::rest_api::KlinesIntervalEnum;
 use market_data::BinanceSpotMarketClient;
-use strategy_engine::{MeanReversionStrategy, MovingAverageCrossStrategy, Strategy, StrategyConfig};
 use std::env;
+use strategy_engine::{
+    MeanReversionStrategy, MovingAverageCrossStrategy, Strategy, StrategyConfig,
+};
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -42,7 +44,11 @@ async fn main() -> Result<()> {
     ];
 
     println!("== binance strategy observer ==");
-    println!("symbol={symbol} bars={} recent_trades={}", klines.len(), trades.len());
+    println!(
+        "symbol={symbol} bars={} recent_trades={}",
+        klines.len(),
+        trades.len()
+    );
     println!(
         "best_bid={:?} best_ask={:?} spread={:?}",
         book.best_bid.as_ref().map(|level| level.price),

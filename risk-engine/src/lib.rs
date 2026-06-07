@@ -23,7 +23,11 @@ impl RiskEngine {
         Self { limits }
     }
 
-    pub fn evaluate(&self, order: &OrderRequest, reference_price: Option<i64>) -> Result<(), Vec<String>> {
+    pub fn evaluate(
+        &self,
+        order: &OrderRequest,
+        reference_price: Option<i64>,
+    ) -> Result<(), Vec<String>> {
         self.evaluate_with_state(order, reference_price, PositionRiskState::default())
     }
 

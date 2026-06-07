@@ -122,6 +122,7 @@ fn main() {
         title: "Mini Quant Exchange Demo",
         snapshots: market_data.snapshots().to_vec(),
         backtests: backtests.clone(),
+        binance_market: None,
     });
     let dashboard_path = "web-ui/demo-dashboard.html";
     fs::write(dashboard_path, dashboard).expect("write dashboard");

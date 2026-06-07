@@ -24,3 +24,6 @@ web-demo addr="127.0.0.1:3000":
 
 web-demo-release addr="127.0.0.1:3000":
     cargo run --release --bin web_demo -- {{addr}}
+
+web-demo-binance addr="127.0.0.1:3000":
+    cargo run --bin web_demo -- {{addr}}

@@ -93,8 +93,16 @@ mod tests {
     #[test]
     fn rotates_candles_when_bucket_changes() {
         let mut generator = KlineGenerator::new(60);
-        assert!(generator.on_trade(&Trade::synthetic("1", "m", 100, 1, 0)).is_none());
-        assert!(generator.on_trade(&Trade::synthetic("2", "m", 103, 1, 30)).is_none());
+        assert!(
+            generator
+                .on_trade(&Trade::synthetic("1", "m", 100, 1, 0))
+                .is_none()
+        );
+        assert!(
+            generator
+                .on_trade(&Trade::synthetic("2", "m", 103, 1, 30))
+                .is_none()
+        );
         let closed = generator
             .on_trade(&Trade::synthetic("3", "m", 99, 1, 61))
             .expect("closed candle");
