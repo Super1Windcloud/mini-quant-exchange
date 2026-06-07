@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Binance Strategy Dashboard</title>
+  <title>Binance Execution Dashboard</title>
   <style>
     :root {
       --bg: #faf8f5;
@@ -13,6 +13,7 @@
       --muted: #6f6255;
       --primary: #b45309;
       --accent: #059669;
+      --danger: #b91c1c;
       --line: #ded6ca;
     }
     * { box-sizing: border-box; }
@@ -23,7 +24,7 @@
       font-family: "Bahnschrift", "Segoe UI Variable Text", sans-serif;
     }
     main {
-      max-width: 1240px;
+      max-width: 1360px;
       margin: 0 auto;
       padding: 24px 20px 48px;
     }
@@ -98,6 +99,7 @@
       padding: 10px 8px;
       border-bottom: 1px solid var(--line);
       font-size: 14px;
+      vertical-align: top;
     }
     th {
       color: var(--muted);
@@ -111,6 +113,9 @@
       border-radius: 8px;
       padding: 8px 10px;
       font-size: 13px;
+    }
+    .wide {
+      overflow-x: auto;
     }
     @media (max-width: 900px) {
       .summary, .layout {
@@ -127,41 +132,68 @@
   <main>
     <header class="topbar">
       <div>
-        <h1>Binance Strategy Dashboard</h1>
-        <p>One request path: HTTP query -> Binance -> strategy signals -> HTML dashboard.</p>
+        <h1>Binance Execution Dashboard</h1>
+        <p>Request -> Binance market data -> strategy signal -> risk check -> simulated matching -> fills -> position and PnL.</p>
       </div>
       <div class="subtle">symbol=BTCUSDT limit=30</div>
     </header>
     <section class="stack">
       <div class="summary">
-        <article class="panel"><strong>Symbol</strong><span class="metric-text">BTCUSDT</span></article>
-        <article class="panel"><strong>Best Bid</strong><span>6189656</span></article>
-        <article class="panel"><strong>Best Ask</strong><span>6189657</span></article>
+        <article class="panel"><strong>Best Bid</strong><span>6211479</span></article>
+        <article class="panel"><strong>Best Ask</strong><span>6211480</span></article>
         <article class="panel"><strong>Spread</strong><span>1</span></article>
+        <article class="panel"><strong>Submitted Orders</strong><span>1</span></article>
+        <article class="panel"><strong>Rejected Orders</strong><span>0</span></article>
+        <article class="panel"><strong>Executed Trades</strong><span>1</span></article>
+        <article class="panel"><strong>Final Position</strong><span>100000</span></article>
+        <article class="panel"><strong>MTM PnL</strong><span class="metric-text">-621148000</span></article>
       </div>
-      <section class="panel">
-        <div class="section-head"><h2>Strategy Signals</h2><span>generated from recent Binance candles</span></div>
+      <section class="panel wide">
+        <div class="section-head"><h2>Strategy Signals</h2><span>orders before risk and matching</span></div>
         <table>
           <thead><tr><th>Strategy</th><th>Signal</th><th>Price</th><th>Qty</th><th>Timestamp</th></tr></thead>
-          <tbody><tr><td>MovingAverageCross</td><td>Buy</td><td>6189662</td><td>100000</td><td>1780841879999</td></tr><tr><td>MeanReversion</td><td>HOLD</td><td>-</td><td>-</td><td>-</td></tr></tbody>
+          <tbody><tr><td>MovingAverageCross</td><td>Buy</td><td>6211485</td><td>100000</td><td>1780842419999</td></tr><tr><td>MeanReversion</td><td>HOLD</td><td>-</td><td>-</td><td>-</td></tr></tbody>
+        </table>
+      </section>
+      <section class="panel wide">
+        <div class="section-head"><h2>Execution Outcomes</h2><span>risk checks, fills, and post-trade state</span></div>
+        <table>
+          <thead><tr><th>Strategy</th><th>Signal</th><th>Req Price</th><th>Req Qty</th><th>Risk</th><th>Execution</th><th>Filled</th><th>Open</th><th>Position</th><th>Cash</th><th>PnL</th></tr></thead>
+          <tbody><tr><td>MovingAverageCross</td><td>Buy</td><td>6211485</td><td>100000</td><td>passed</td><td>filled</td><td>100000</td><td>0</td><td>100000</td><td>-621769148000</td><td>-621148000</td></tr><tr><td>MeanReversion</td><td>HOLD</td><td>-</td><td>-</td><td>no_order</td><td>hold</td><td>0</td><td>0</td><td>100000</td><td>-621769148000</td><td>-621148000</td></tr></tbody>
         </table>
       </section>
       <div class="layout">
-        <section class="panel">
-          <div class="section-head"><h2>Recent Trades</h2><span>latest public trades</span></div>
+        <section class="panel wide">
+          <div class="section-head"><h2>Recent Trades</h2><span>latest public trades from Binance</span></div>
           <table>
             <thead><tr><th>Price</th><th>Qty</th><th>Timestamp</th></tr></thead>
-            <tbody><tr><td>6189657</td><td>500000</td><td>1780841875750</td></tr><tr><td>6189657</td><td>11000</td><td>1780841875496</td></tr><tr><td>6189656</td><td>26000</td><td>1780841875395</td></tr><tr><td>6189657</td><td>4710000</td><td>1780841875004</td></tr><tr><td>6189657</td><td>3290000</td><td>1780841874987</td></tr><tr><td>6189657</td><td>4000000</td><td>1780841874981</td></tr><tr><td>6189657</td><td>286000</td><td>1780841874820</td></tr><tr><td>6189657</td><td>20000000</td><td>1780841874692</td></tr><tr><td>6189656</td><td>72000</td><td>1780841874283</td></tr><tr><td>6189657</td><td>1650000</td><td>1780841874171</td></tr><tr><td>6189657</td><td>6040000</td><td>1780841874165</td></tr><tr><td>6189657</td><td>760000</td><td>1780841874047</td></tr></tbody>
+            <tbody><tr><td>6211480</td><td>838000</td><td>1780842369586</td></tr><tr><td>6211480</td><td>9000</td><td>1780842369586</td></tr><tr><td>6211480</td><td>9000</td><td>1780842369586</td></tr><tr><td>6211480</td><td>160000</td><td>1780842368576</td></tr><tr><td>6211480</td><td>804000</td><td>1780842368430</td></tr><tr><td>6211479</td><td>82000</td><td>1780842368159</td></tr><tr><td>6211479</td><td>9000</td><td>1780842368159</td></tr><tr><td>6211479</td><td>9000</td><td>1780842368159</td></tr><tr><td>6211480</td><td>160000</td><td>1780842367336</td></tr><tr><td>6211480</td><td>12000</td><td>1780842367318</td></tr><tr><td>6211479</td><td>100000</td><td>1780842367316</td></tr><tr><td>6211480</td><td>3643000</td><td>1780842367139</td></tr></tbody>
           </table>
         </section>
-        <section class="panel">
-          <div class="section-head"><h2>Recent 1m Candles</h2><span>latest closed bars</span></div>
+        <section class="panel wide">
+          <div class="section-head"><h2>Recent 1m Candles</h2><span>market context for the strategies</span></div>
           <table>
             <thead><tr><th>Start</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Volume</th></tr></thead>
-            <tbody><tr><td>1780841820000</td><td>6181487</td><td>6189657</td><td>6181486</td><td>6189657</td><td>1116168000</td></tr><tr><td>1780841760000</td><td>6176854</td><td>6181487</td><td>6176853</td><td>6181487</td><td>861393000</td></tr><tr><td>1780841700000</td><td>6179344</td><td>6179344</td><td>6175200</td><td>6176854</td><td>560887000</td></tr><tr><td>1780841640000</td><td>6181869</td><td>6182489</td><td>6179343</td><td>6179343</td><td>451988000</td></tr><tr><td>1780841580000</td><td>6180613</td><td>6181870</td><td>6180613</td><td>6181870</td><td>577412000</td></tr><tr><td>1780841520000</td><td>6179201</td><td>6181000</td><td>6179201</td><td>6180613</td><td>386471000</td></tr><tr><td>1780841460000</td><td>6176977</td><td>6179201</td><td>6176171</td><td>6179200</td><td>548414000</td></tr><tr><td>1780841400000</td><td>6176885</td><td>6179089</td><td>6176077</td><td>6176977</td><td>287817000</td></tr><tr><td>1780841340000</td><td>6176078</td><td>6177504</td><td>6176078</td><td>6176886</td><td>321942000</td></tr><tr><td>1780841280000</td><td>6178302</td><td>6179000</td><td>6176077</td><td>6176078</td><td>710842000</td></tr><tr><td>1780841220000</td><td>6176938</td><td>6178400</td><td>6176077</td><td>6178302</td><td>537045000</td></tr><tr><td>1780841160000</td><td>6179817</td><td>6179817</td><td>6176142</td><td>6176938</td><td>567123000</td></tr></tbody>
+            <tbody><tr><td>1780842360000</td><td>6213037</td><td>6213037</td><td>6210600</td><td>6211480</td><td>170354000</td></tr><tr><td>1780842300000</td><td>6204595</td><td>6215965</td><td>6204595</td><td>6213036</td><td>5185385000</td></tr><tr><td>1780842240000</td><td>6202927</td><td>6205625</td><td>6200159</td><td>6204596</td><td>548957000</td></tr><tr><td>1780842180000</td><td>6205999</td><td>6206800</td><td>6200001</td><td>6202927</td><td>1296365000</td></tr><tr><td>1780842120000</td><td>6193252</td><td>6206000</td><td>6191952</td><td>6206000</td><td>1697759000</td></tr><tr><td>1780842060000</td><td>6202936</td><td>6202936</td><td>6191951</td><td>6193252</td><td>2508025000</td></tr><tr><td>1780842000000</td><td>6193540</td><td>6208800</td><td>6190210</td><td>6202936</td><td>5151001000</td></tr><tr><td>1780841940000</td><td>6194290</td><td>6194290</td><td>6188037</td><td>6193541</td><td>12388684000</td></tr><tr><td>1780841880000</td><td>6190200</td><td>6195121</td><td>6188615</td><td>6194290</td><td>1994352000</td></tr><tr><td>1780841820000</td><td>6181487</td><td>6190200</td><td>6181486</td><td>6190200</td><td>1131981000</td></tr><tr><td>1780841760000</td><td>6176854</td><td>6181487</td><td>6176853</td><td>6181487</td><td>861393000</td></tr><tr><td>1780841700000</td><td>6179344</td><td>6179344</td><td>6175200</td><td>6176854</td><td>560887000</td></tr></tbody>
           </table>
         </section>
       </div>
+      <section class="panel wide">
+        <div class="section-head"><h2>Execution Fills</h2><span>fills produced by the simulated matching engine</span></div>
+        <table>
+          <thead><tr><th>Strategy</th><th>Side</th><th>Price</th><th>Qty</th><th>Fee</th><th>Timestamp</th></tr></thead>
+          <tbody><tr><td>MovingAverageCross</td><td>Buy</td><td>6211480</td><td>100000</td><td>621148000</td><td>1780842419999</td></tr></tbody>
+        </table>
+      </section>
+      <section class="panel">
+        <div class="section-head"><h2>Market Depth Used</h2><span>top of book snapshot used to seed the local matching engine</span></div>
+        <div class="summary">
+          <article class="panel"><strong>Bid Qty</strong><span class="metric-text">18056000</span></article>
+          <article class="panel"><strong>Ask Qty</strong><span class="metric-text">174526000</span></article>
+          <article class="panel"><strong>Final Cash</strong><span class="metric-text">-621769148000</span></article>
+          <article class="panel"><strong>Fees Paid</strong><span class="metric-text">621148000</span></article>
+        </div>
+      </section>
     </section>
   </main>
 </body>

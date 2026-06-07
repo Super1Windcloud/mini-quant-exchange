@@ -28,7 +28,9 @@ anyhow = "1"
 binance-sdk = { version = "53.0.0", default-features = false, features = ["spot", "rustls-tls"] }
 kline-generator = { path = "kline-generator" }
 market-data = { path = "market-data" }
+matching-engine = { path = "matching-engine" }
 orderbook = { path = "orderbook" }
+risk-engine = { path = "risk-engine" }
 strategy-engine = { path = "strategy-engine" }
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 web-ui = { path = "web-ui" }

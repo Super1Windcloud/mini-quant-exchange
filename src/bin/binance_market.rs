@@ -18,7 +18,9 @@ fn main() -> Result<()> {
     println!("symbol={symbol} limit={limit} price_scale=100 quantity_scale=100000000");
     println!(
         "best_bid={:?} best_ask={:?} spread={:?}",
-        overview.best_bid, overview.best_ask, overview.spread
+        overview.book.best_bid.as_ref().map(|level| level.price),
+        overview.book.best_ask.as_ref().map(|level| level.price),
+        overview.book.spread
     );
 
     if let Some(last_trade) = overview.trades.last() {

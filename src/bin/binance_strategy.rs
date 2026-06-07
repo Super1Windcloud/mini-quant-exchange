@@ -1,7 +1,7 @@
 use anyhow::{Context, Result};
 use mini_quant_exchange::{
-    DEFAULT_BINANCE_LIMIT, evaluate_binance_strategy_signals, load_binance_market_overview,
-    normalize_binance_limit, normalize_binance_symbol,
+    DEFAULT_BINANCE_LIMIT, normalize_binance_limit, normalize_binance_symbol,
+    run_binance_execution_cycle,
 };
 use std::env;
 
@@ -9,29 +9,30 @@ fn main() -> Result<()> {
     let symbol = normalize_binance_symbol(env::args().nth(1).as_deref());
     let limit = normalize_binance_limit(env::args().nth(2).as_deref(), DEFAULT_BINANCE_LIMIT);
 
-    let overview = load_binance_market_overview(&symbol, limit)
+    let cycle = run_binance_execution_cycle(&symbol, limit)
         .map_err(anyhow::Error::msg)
-        .context("load binance market overview")?;
-    let signals = evaluate_binance_strategy_signals(&overview.candles);
+        .context("run binance execution cycle")?;
 
-    println!("== binance strategy observer ==");
+    println!("== binance execution cycle ==");
     println!(
         "symbol={symbol} bars={} recent_trades={}",
-        overview.candles.len(),
-        overview.trades.len()
+        cycle.market.candles.len(),
+        cycle.market.trades.len()
     );
     println!(
         "best_bid={:?} best_ask={:?} spread={:?}",
-        overview.best_bid, overview.best_ask, overview.spread
+        cycle.market.book.best_bid.as_ref().map(|level| level.price),
+        cycle.market.book.best_ask.as_ref().map(|level| level.price),
+        cycle.market.book.spread
     );
 
-    if let Some(last_trade) = overview.trades.last() {
+    if let Some(last_trade) = cycle.market.trades.last() {
         println!(
             "last_trade price={} qty={} ts={}",
             last_trade.price, last_trade.quantity, last_trade.timestamp
         );
     }
-    if let Some(last_candle) = overview.candles.last() {
+    if let Some(last_candle) = cycle.market.candles.last() {
         println!(
             "last_candle open={} high={} low={} close={} volume={} start_ts={} end_ts={}",
             last_candle.open,
@@ -44,22 +45,39 @@ fn main() -> Result<()> {
         );
     }
 
-    for signal in signals {
-        match signal.signal_side {
-            Some(side) => {
-                println!(
-                    "strategy={} signal_side={} order_price={} order_qty={} order_ts={}",
-                    signal.strategy_name,
-                    side,
-                    signal.order_price.unwrap_or_default(),
-                    signal.order_quantity.unwrap_or_default(),
-                    signal.order_timestamp.unwrap_or_default()
-                );
-            }
-            None => {
-                println!("strategy={} signal=HOLD", signal.strategy_name);
-            }
-        }
+    println!(
+        "submitted_orders={} rejected_orders={} executed_trades={} final_position={} final_cash={} fees_paid={} mtm_pnl={}",
+        cycle.submitted_orders,
+        cycle.rejected_orders,
+        cycle.executed_trades,
+        cycle.final_position,
+        cycle.final_cash,
+        cycle.fees_paid,
+        cycle.mark_to_market_pnl
+    );
+
+    for outcome in cycle.outcomes {
+        println!(
+            "strategy={} signal={} risk={} execution={} requested_price={} requested_qty={} filled_qty={} open_qty={} post_position={} post_cash={} post_pnl={}",
+            outcome.strategy_name,
+            outcome.signal_side.unwrap_or_else(|| "HOLD".to_string()),
+            outcome.risk_status,
+            outcome.execution_status,
+            outcome.requested_price.unwrap_or_default(),
+            outcome.requested_quantity.unwrap_or_default(),
+            outcome.filled_quantity,
+            outcome.open_quantity,
+            outcome.post_position,
+            outcome.post_cash,
+            outcome.post_pnl
+        );
+    }
+
+    for fill in cycle.fills {
+        println!(
+            "fill strategy={} side={} price={} qty={} fee={} ts={}",
+            fill.strategy_name, fill.side, fill.price, fill.quantity, fill.fee, fill.timestamp
+        );
     }
 
     Ok(())
