@@ -1,7 +1,7 @@
 use anyhow::{Context, Result};
 use mini_quant_exchange::{
     DEFAULT_BINANCE_LIMIT, build_demo_dashboard_html, build_demo_dashboard_with_binance_html,
-    normalize_binance_limit, normalize_binance_symbol,
+    parse_binance_query,
 };
 use std::env;
 use std::io::{Read, Write};
@@ -44,8 +44,7 @@ fn handle_connection(mut stream: TcpStream) -> Result<()> {
 
     match route {
         "/" | "/index.html" | "/binance" => {
-            let symbol = normalize_binance_symbol(query_param(query, "symbol"));
-            let limit = normalize_binance_limit(query_param(query, "limit"), DEFAULT_BINANCE_LIMIT);
+            let (symbol, limit) = parse_binance_query(query, DEFAULT_BINANCE_LIMIT);
             match build_demo_dashboard_with_binance_html(&symbol, limit) {
                 Ok(body) => write_response(
                     &mut stream,
@@ -85,13 +84,6 @@ fn split_route_and_query(path: &str) -> (&str, &str) {
         Some((route, query)) => (route, query),
         None => (path, ""),
     }
-}
-
-fn query_param<'a>(query: &'a str, key: &str) -> Option<&'a str> {
-    query.split('&').find_map(|entry| {
-        let (name, value) = entry.split_once('=')?;
-        if name == key { Some(value) } else { None }
-    })
 }
 
 fn write_response(

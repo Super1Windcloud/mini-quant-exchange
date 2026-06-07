@@ -247,6 +247,19 @@ pub fn normalize_binance_limit(limit: Option<&str>, default_limit: u32) -> u32 {
         .unwrap_or(default_limit)
 }
 
+pub fn parse_binance_query(query: &str, default_limit: u32) -> (String, u32) {
+    let symbol = normalize_binance_symbol(query_param(query, "symbol"));
+    let limit = normalize_binance_limit(query_param(query, "limit"), default_limit);
+    (symbol, limit)
+}
+
+fn query_param<'a>(query: &'a str, key: &str) -> Option<&'a str> {
+    query.split('&').find_map(|entry| {
+        let (name, value) = entry.split_once('=')?;
+        if name == key { Some(value) } else { None }
+    })
+}
+
 fn seed_liquidity(matching_engine: &mut MatchingEngine) {
     let seeds = [
         OrderRequest::new("mm-bid-1", Side::Buy, 9_999, 10, 0),
