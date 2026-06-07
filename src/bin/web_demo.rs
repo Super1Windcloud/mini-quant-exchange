@@ -1,8 +1,5 @@
 use anyhow::{Context, Result};
-use mini_quant_exchange::{
-    build_binance_strategy_dashboard_html, build_demo_dashboard_html,
-    build_demo_dashboard_with_binance_html,
-};
+use mini_quant_exchange::{build_demo_dashboard_html, build_demo_dashboard_with_binance_html};
 use std::env;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -43,7 +40,7 @@ fn handle_connection(mut stream: TcpStream) -> Result<()> {
     let (route, query) = split_route_and_query(path);
 
     match route {
-        "/" | "/index.html" => {
+        "/" | "/index.html" | "/binance" => {
             let symbol = query_param(query, "symbol").unwrap_or("BTCUSDT");
             let limit = query_param(query, "limit")
                 .and_then(|raw| raw.parse::<u32>().ok())
@@ -64,26 +61,6 @@ fn handle_connection(mut stream: TcpStream) -> Result<()> {
                         body.as_bytes(),
                     )?
                 }
-            }
-        }
-        "/binance" => {
-            let symbol = query_param(query, "symbol").unwrap_or("BTCUSDT");
-            let limit = query_param(query, "limit")
-                .and_then(|raw| raw.parse::<u32>().ok())
-                .unwrap_or(30);
-            match build_binance_strategy_dashboard_html(symbol, limit) {
-                Ok(body) => write_response(
-                    &mut stream,
-                    "200 OK",
-                    "text/html; charset=utf-8",
-                    body.as_bytes(),
-                )?,
-                Err(error) => write_response(
-                    &mut stream,
-                    "500 Internal Server Error",
-                    "text/plain; charset=utf-8",
-                    error.as_bytes(),
-                )?,
             }
         }
         "/health" => {
