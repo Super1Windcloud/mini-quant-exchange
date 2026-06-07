@@ -1,13 +1,14 @@
 use anyhow::{Context, Result};
-use mini_quant_exchange::load_binance_market_overview;
+use mini_quant_exchange::{
+    DEFAULT_BINANCE_MARKET_LIMIT, load_binance_market_overview, normalize_binance_limit,
+    normalize_binance_symbol,
+};
 use std::env;
 
 fn main() -> Result<()> {
-    let symbol = env::args().nth(1).unwrap_or_else(|| "BTCUSDT".to_string());
-    let limit = env::args()
-        .nth(2)
-        .and_then(|raw| raw.parse::<u32>().ok())
-        .unwrap_or(10);
+    let symbol = normalize_binance_symbol(env::args().nth(1).as_deref());
+    let limit =
+        normalize_binance_limit(env::args().nth(2).as_deref(), DEFAULT_BINANCE_MARKET_LIMIT);
 
     let overview = load_binance_market_overview(&symbol, limit)
         .map_err(anyhow::Error::msg)

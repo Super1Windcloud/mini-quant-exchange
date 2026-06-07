@@ -1,5 +1,8 @@
 use anyhow::{Context, Result};
-use mini_quant_exchange::{build_demo_dashboard_html, build_demo_dashboard_with_binance_html};
+use mini_quant_exchange::{
+    DEFAULT_BINANCE_LIMIT, build_demo_dashboard_html, build_demo_dashboard_with_binance_html,
+    normalize_binance_limit, normalize_binance_symbol,
+};
 use std::env;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -41,11 +44,9 @@ fn handle_connection(mut stream: TcpStream) -> Result<()> {
 
     match route {
         "/" | "/index.html" | "/binance" => {
-            let symbol = query_param(query, "symbol").unwrap_or("BTCUSDT");
-            let limit = query_param(query, "limit")
-                .and_then(|raw| raw.parse::<u32>().ok())
-                .unwrap_or(30);
-            match build_demo_dashboard_with_binance_html(symbol, limit) {
+            let symbol = normalize_binance_symbol(query_param(query, "symbol"));
+            let limit = normalize_binance_limit(query_param(query, "limit"), DEFAULT_BINANCE_LIMIT);
+            match build_demo_dashboard_with_binance_html(&symbol, limit) {
                 Ok(body) => write_response(
                     &mut stream,
                     "200 OK",

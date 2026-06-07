@@ -31,6 +31,10 @@ pub struct BinanceStrategySignal {
     pub order_timestamp: Option<u64>,
 }
 
+pub const DEFAULT_BINANCE_SYMBOL: &str = "BTCUSDT";
+pub const DEFAULT_BINANCE_LIMIT: u32 = 30;
+pub const DEFAULT_BINANCE_MARKET_LIMIT: u32 = 10;
+
 pub fn build_demo_dashboard_html() -> String {
     let (snapshots, backtests) = build_demo_dashboard_parts();
 
@@ -227,6 +231,20 @@ pub fn evaluate_binance_strategy_signals(candles: &[Candle]) -> Vec<BinanceStrat
             }
         })
         .collect()
+}
+
+pub fn normalize_binance_symbol(symbol: Option<&str>) -> String {
+    match symbol.map(str::trim).filter(|value| !value.is_empty()) {
+        Some(value) => value.to_ascii_uppercase(),
+        None => DEFAULT_BINANCE_SYMBOL.to_string(),
+    }
+}
+
+pub fn normalize_binance_limit(limit: Option<&str>, default_limit: u32) -> u32 {
+    limit
+        .and_then(|raw| raw.trim().parse::<u32>().ok())
+        .filter(|value| *value > 0)
+        .unwrap_or(default_limit)
 }
 
 fn seed_liquidity(matching_engine: &mut MatchingEngine) {
