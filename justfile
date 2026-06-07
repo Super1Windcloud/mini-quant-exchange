@@ -12,3 +12,15 @@ binance-market symbol="BTCUSDT" limit="10":
 
 binance-market-release symbol="BTCUSDT" limit="10":
     cargo run --release --bin binance_market -- {{symbol}} {{limit}}
+
+binance-strategy symbol="BTCUSDT" limit="30":
+    cargo run --bin binance_strategy -- {{symbol}} {{limit}}
+
+binance-strategy-release symbol="BTCUSDT" limit="30":
+    cargo run --release --bin binance_strategy -- {{symbol}} {{limit}}
+
+web-demo addr="127.0.0.1:3000":
+    cargo run --bin web_demo -- {{addr}}
+
+web-demo-release addr="127.0.0.1:3000":
+    cargo run --release --bin web_demo -- {{addr}}

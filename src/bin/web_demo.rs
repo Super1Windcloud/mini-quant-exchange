@@ -1,0 +1,75 @@
+use anyhow::{Context, Result};
+use mini_quant_exchange::build_demo_dashboard_html;
+use std::env;
+use std::io::{Read, Write};
+use std::net::{TcpListener, TcpStream};
+
+fn main() -> Result<()> {
+    let addr = env::args()
+        .nth(1)
+        .unwrap_or_else(|| "127.0.0.1:3000".to_string());
+    let listener = TcpListener::bind(&addr).with_context(|| format!("bind {addr}"))?;
+
+    println!("web demo serving at http://{addr}");
+    println!("press Ctrl+C to stop");
+
+    for stream in listener.incoming() {
+        match stream {
+            Ok(stream) => {
+                if let Err(error) = handle_connection(stream) {
+                    eprintln!("request error: {error}");
+                }
+            }
+            Err(error) => eprintln!("accept error: {error}"),
+        }
+    }
+
+    Ok(())
+}
+
+fn handle_connection(mut stream: TcpStream) -> Result<()> {
+    let mut buffer = [0_u8; 2048];
+    let bytes_read = stream.read(&mut buffer).context("read request")?;
+    let request = String::from_utf8_lossy(&buffer[..bytes_read]);
+    let path = request
+        .lines()
+        .next()
+        .and_then(|line| line.split_whitespace().nth(1))
+        .unwrap_or("/");
+
+    match path {
+        "/" | "/index.html" => {
+            let body = build_demo_dashboard_html();
+            write_response(&mut stream, "200 OK", "text/html; charset=utf-8", body.as_bytes())?;
+        }
+        "/health" => {
+            write_response(&mut stream, "200 OK", "text/plain; charset=utf-8", b"ok")?;
+        }
+        _ => {
+            write_response(
+                &mut stream,
+                "404 Not Found",
+                "text/plain; charset=utf-8",
+                b"not found",
+            )?;
+        }
+    }
+
+    Ok(())
+}
+
+fn write_response(
+    stream: &mut TcpStream,
+    status: &str,
+    content_type: &str,
+    body: &[u8],
+) -> Result<()> {
+    let headers = format!(
+        "HTTP/1.1 {status}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+        body.len()
+    );
+    stream.write_all(headers.as_bytes()).context("write headers")?;
+    stream.write_all(body).context("write body")?;
+    stream.flush().context("flush stream")?;
+    Ok(())
+}
